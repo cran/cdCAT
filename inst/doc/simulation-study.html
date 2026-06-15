@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Simulation Study: Comparing Item Selection Criteria and Stopping Rules</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Simulation Study: Comparing Item Selection
+Criteria and Stopping Rules</h1>
+
+
+
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>This vignette presents a simulation study that evaluates how
+different <strong>item selection criteria</strong> and <strong>stopping
+rules</strong> affect classification accuracy and test efficiency in
+CD-CAT.</p>
+<p>We use the <code>k3_GDINA_HDLV</code> dataset from
+<code>cdcat_sim</code>: a 3-attribute, 70-item GDINA bank with
+high-discrimination / low-variability item parameters, and 160 examinees
+covering all possible attribute profiles (20 per profile).</p>
+<div id="experimental-factors" class="section level3">
+<h3>Experimental factors</h3>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Factor</th>
+<th>Levels</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Item selection criterion</td>
+<td>KL, PWKL, MPWKL, SHE</td>
+</tr>
+<tr class="even">
+<td>Stopping rule</td>
+<td>Single threshold (<span class="math inline">\(\tau = 0.80\)</span>),
+Dual threshold (<span class="math inline">\(\tau_1 = 0.70,\ \tau_2 =
+0.10\)</span>)</td>
+</tr>
+</tbody>
+</table>
+<p>All conditions share the same settings:</p>
+<ul>
+<li><strong>Estimation</strong>: MAP with uniform prior</li>
+<li><strong>Minimum items</strong>: 1 (no minimum constraint)</li>
+<li><strong>Maximum items</strong>: none (test runs until the stopping
+criterion triggers)</li>
+<li><strong>Start item</strong>: one randomly drawn item, fixed across
+all conditions and examinees for comparability</li>
+</ul>
+</div>
+<div id="evaluation-metrics" class="section level3">
+<h3>Evaluation metrics</h3>
+<ul>
+<li><strong>PCCR</strong> (Pattern Correct Classification Rate):
+proportion of examinees whose entire attribute profile was correctly
+recovered.</li>
+<li><strong>ACCR<span class="math inline">\(_k\)</span></strong>
+(Attribute CCR): marginal correct classification rate for attribute
+<span class="math inline">\(k\)</span>.</li>
+<li><strong>ATL</strong> (Average Test Length): mean number of items
+administered before the stopping rule triggered.</li>
+</ul>
+<hr />
+</div>
+</div>
+<div id="setup" class="section level2">
+<h2>Setup</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(cdCAT)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co"># Dataset: K = 3, GDINA model, high-discrimination / low-variability</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>d <span class="ot">&lt;-</span> cdcat_sim[[<span class="st">&quot;k3_GDINA_HDLV&quot;</span>]]</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>Q         <span class="ot">&lt;-</span> d<span class="sc">$</span>Q          <span class="co"># 70 x 3</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>alpha     <span class="ot">&lt;-</span> d<span class="sc">$</span>alpha      <span class="co"># 160 x 3  (true profiles)</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>responses <span class="ot">&lt;-</span> d<span class="sc">$</span>responses  <span class="co"># 160 x 70</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>K         <span class="ot">&lt;-</span> <span class="fu">ncol</span>(Q)</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>N         <span class="ot">&lt;-</span> <span class="fu">nrow</span>(alpha)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>J         <span class="ot">&lt;-</span> <span class="fu">nrow</span>(Q)</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co"># Build the item bank</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>items <span class="ot">&lt;-</span> <span class="fu">cdcat_items</span>(Q, <span class="st">&quot;GDINA&quot;</span>, <span class="at">gdina_params =</span> d<span class="sc">$</span>parameters)</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>items</span></code></pre></div>
+<pre><code>## cdCAT Item Bank
+##   Model  : GDINA 
+##   Items  : 70 
+##   Attrs  : 3</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Draw one start item, fixed for all conditions and examinees</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>start_item <span class="ot">&lt;-</span> <span class="fu">sample</span>(J, <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Fixed start item:&quot;</span>, start_item, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<pre><code>## Fixed start item: 49</code></pre>
+<hr />
+</div>
+<div id="simulation" class="section level2">
+<h2>Simulation</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>conditions <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">criterion  =</span> <span class="fu">c</span>(<span class="st">&quot;KL&quot;</span>, <span class="st">&quot;PWKL&quot;</span>, <span class="st">&quot;MPWKL&quot;</span>, <span class="st">&quot;SHE&quot;</span>),</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">stop_rule  =</span> <span class="fu">c</span>(<span class="st">&quot;single&quot;</span>, <span class="st">&quot;dual&quot;</span>),</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>run_condition <span class="ot">&lt;-</span> <span class="cf">function</span>(criterion, stop_rule) {</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  threshold <span class="ot">&lt;-</span> <span class="cf">if</span> (stop_rule <span class="sc">==</span> <span class="st">&quot;single&quot;</span>) <span class="fl">0.80</span> <span class="cf">else</span> <span class="fu">c</span>(<span class="fl">0.70</span>, <span class="fl">0.10</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  results <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">&quot;list&quot;</span>, N)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(N)) {</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>    session <span class="ot">&lt;-</span> CdcatSession<span class="sc">$</span><span class="fu">new</span>(</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>      items,</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>      <span class="at">criterion  =</span> criterion,</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>      <span class="at">method     =</span> <span class="st">&quot;MAP&quot;</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>      <span class="at">prior      =</span> <span class="cn">NULL</span>,        <span class="co"># uniform prior</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>      <span class="at">threshold  =</span> threshold,</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>      <span class="at">min_items  =</span> <span class="dv">1</span><span class="dt">L</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>      <span class="at">max_items  =</span> J,           <span class="co"># effectively no maximum: bounded by bank size</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>      <span class="at">start_item =</span> start_item</span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>    )</span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>    <span class="cf">repeat</span> {</span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>      item <span class="ot">&lt;-</span> session<span class="sc">$</span><span class="fu">next_item</span>()</span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>      <span class="cf">if</span> (item <span class="sc">==</span> <span class="dv">0</span><span class="dt">L</span>) <span class="cf">break</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a>      session<span class="sc">$</span><span class="fu">update</span>(item, responses[i, item])</span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a>    }</span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a>    res <span class="ot">&lt;-</span> session<span class="sc">$</span><span class="fu">result</span>()</span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a>    results[[i]] <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a>      <span class="at">alpha_hat =</span> res<span class="sc">$</span>alpha_hat,</span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a>      <span class="at">n_items   =</span> res<span class="sc">$</span>n_items</span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a>    )</span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a>  }</span>
+<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a></span>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a>  results</span>
+<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a>}</span>
+<span id="cb6-34"><a href="#cb6-34" tabindex="-1"></a></span>
+<span id="cb6-35"><a href="#cb6-35" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2025</span>)</span>
+<span id="cb6-36"><a href="#cb6-36" tabindex="-1"></a>sim_results <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(conditions)), <span class="cf">function</span>(ci) {</span>
+<span id="cb6-37"><a href="#cb6-37" tabindex="-1"></a>  <span class="fu">run_condition</span>(conditions<span class="sc">$</span>criterion[ci], conditions<span class="sc">$</span>stop_rule[ci])</span>
+<span id="cb6-38"><a href="#cb6-38" tabindex="-1"></a>})</span>
+<span id="cb6-39"><a href="#cb6-39" tabindex="-1"></a><span class="fu">names</span>(sim_results) <span class="ot">&lt;-</span> <span class="fu">paste</span>(conditions<span class="sc">$</span>criterion, conditions<span class="sc">$</span>stop_rule, <span class="at">sep =</span> <span class="st">&quot;_&quot;</span>)</span></code></pre></div>
+<hr />
+</div>
+<div id="results" class="section level2">
+<h2>Results</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>compute_metrics <span class="ot">&lt;-</span> <span class="cf">function</span>(results, alpha) {</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  N  <span class="ot">&lt;-</span> <span class="fu">length</span>(results)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  K  <span class="ot">&lt;-</span> <span class="fu">ncol</span>(alpha)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  alpha_hat_mat <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(results, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;alpha_hat&quot;</span>))</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  n_items_vec   <span class="ot">&lt;-</span> <span class="fu">sapply</span>(results, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;n_items&quot;</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="co"># PCCR: all K attributes correct</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  pccr <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">apply</span>(alpha_hat_mat <span class="sc">==</span> alpha, <span class="dv">1</span>, all))</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>  <span class="co"># ACCR per attribute</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>  accr <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(alpha_hat_mat <span class="sc">==</span> alpha)</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>  <span class="fu">names</span>(accr) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;ACCR_A&quot;</span>, <span class="fu">seq_len</span>(K))</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>  <span class="co"># ATL</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>  atl <span class="ot">&lt;-</span> <span class="fu">mean</span>(n_items_vec)</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">PCCR =</span> <span class="fu">round</span>(pccr, <span class="dv">4</span>),</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>    <span class="fu">round</span>(accr, <span class="dv">4</span>),</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>    <span class="at">ATL   =</span> <span class="fu">round</span>(atl, <span class="dv">2</span>))</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>}</span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>metrics_list <span class="ot">&lt;-</span> <span class="fu">lapply</span>(sim_results, compute_metrics, <span class="at">alpha =</span> alpha)</span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>metrics_df   <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">do.call</span>(rbind, metrics_list))</span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>metrics_df   <span class="ot">&lt;-</span> <span class="fu">cbind</span>(conditions, metrics_df)</span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a><span class="fu">rownames</span>(metrics_df) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span></code></pre></div>
+<div id="full-results-table" class="section level3">
+<h3>Full results table</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  metrics_df,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Criterion&quot;</span>, <span class="st">&quot;Stop rule&quot;</span>, <span class="st">&quot;PCCR&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>                <span class="st">&quot;ACCR A1&quot;</span>, <span class="st">&quot;ACCR A2&quot;</span>, <span class="st">&quot;ACCR A3&quot;</span>, <span class="st">&quot;ATL&quot;</span>),</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="st">&quot;Classification accuracy and average test length by condition.&quot;</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">4</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="at">align     =</span> <span class="st">&quot;llccccc&quot;</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<caption>Classification accuracy and average test length by
+condition.</caption>
+<thead>
+<tr class="header">
+<th align="left">Criterion</th>
+<th align="left">Stop rule</th>
+<th align="center">PCCR</th>
+<th align="center">ACCR A1</th>
+<th align="center">ACCR A2</th>
+<th align="center">ACCR A3</th>
+<th align="center">ATL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">KL</td>
+<td align="left">single</td>
+<td align="center">0.8188</td>
+<td align="center">0.9750</td>
+<td align="center">0.9312</td>
+<td align="center">0.8812</td>
+<td align="center">5.66</td>
+</tr>
+<tr class="even">
+<td align="left">PWKL</td>
+<td align="left">single</td>
+<td align="center">0.7688</td>
+<td align="center">0.9188</td>
+<td align="center">0.9188</td>
+<td align="center">0.8812</td>
+<td align="center">3.67</td>
+</tr>
+<tr class="odd">
+<td align="left">MPWKL</td>
+<td align="left">single</td>
+<td align="center">0.7812</td>
+<td align="center">0.9188</td>
+<td align="center">0.9188</td>
+<td align="center">0.8938</td>
+<td align="center">3.67</td>
+</tr>
+<tr class="even">
+<td align="left">SHE</td>
+<td align="left">single</td>
+<td align="center">0.7812</td>
+<td align="center">0.9188</td>
+<td align="center">0.9188</td>
+<td align="center">0.8938</td>
+<td align="center">3.67</td>
+</tr>
+<tr class="odd">
+<td align="left">KL</td>
+<td align="left">dual</td>
+<td align="center">0.9312</td>
+<td align="center">1.0000</td>
+<td align="center">0.9500</td>
+<td align="center">0.9812</td>
+<td align="center">7.68</td>
+</tr>
+<tr class="even">
+<td align="left">PWKL</td>
+<td align="left">dual</td>
+<td align="center">0.8438</td>
+<td align="center">0.9250</td>
+<td align="center">0.9188</td>
+<td align="center">0.9625</td>
+<td align="center">4.31</td>
+</tr>
+<tr class="odd">
+<td align="left">MPWKL</td>
+<td align="left">dual</td>
+<td align="center">0.8438</td>
+<td align="center">0.9250</td>
+<td align="center">0.9188</td>
+<td align="center">0.9625</td>
+<td align="center">4.28</td>
+</tr>
+<tr class="even">
+<td align="left">SHE</td>
+<td align="left">dual</td>
+<td align="center">0.8375</td>
+<td align="center">0.9312</td>
+<td align="center">0.9188</td>
+<td align="center">0.9562</td>
+<td align="center">4.24</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="pccr-and-atl-by-criterion" class="section level3">
+<h3>PCCR and ATL by criterion</h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>agg_crit <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="fu">cbind</span>(PCCR, ATL) <span class="sc">~</span> criterion,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">data =</span> metrics_df,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="at">FUN  =</span> mean</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>  agg_crit,</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Criterion&quot;</span>, <span class="st">&quot;Mean PCCR&quot;</span>, <span class="st">&quot;Mean ATL&quot;</span>),</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="st">&quot;Average PCCR and ATL across stopping rules, by criterion.&quot;</span>,</span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">4</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<caption>Average PCCR and ATL across stopping rules, by
+criterion.</caption>
+<thead>
+<tr class="header">
+<th align="left">Criterion</th>
+<th align="right">Mean PCCR</th>
+<th align="right">Mean ATL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">KL</td>
+<td align="right">0.8750</td>
+<td align="right">6.670</td>
+</tr>
+<tr class="even">
+<td align="left">MPWKL</td>
+<td align="right">0.8125</td>
+<td align="right">3.975</td>
+</tr>
+<tr class="odd">
+<td align="left">PWKL</td>
+<td align="right">0.8063</td>
+<td align="right">3.990</td>
+</tr>
+<tr class="even">
+<td align="left">SHE</td>
+<td align="right">0.8094</td>
+<td align="right">3.955</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="pccr-and-atl-by-stopping-rule" class="section level3">
+<h3>PCCR and ATL by stopping rule</h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>agg_stop <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="fu">cbind</span>(PCCR, ATL) <span class="sc">~</span> stop_rule,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">data =</span> metrics_df,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="at">FUN  =</span> mean</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>)</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>  agg_stop,</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Stop rule&quot;</span>, <span class="st">&quot;Mean PCCR&quot;</span>, <span class="st">&quot;Mean ATL&quot;</span>),</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="st">&quot;Average PCCR and ATL across criteria, by stopping rule.&quot;</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">4</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<caption>Average PCCR and ATL across criteria, by stopping
+rule.</caption>
+<thead>
+<tr class="header">
+<th align="left">Stop rule</th>
+<th align="right">Mean PCCR</th>
+<th align="right">Mean ATL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">dual</td>
+<td align="right">0.8641</td>
+<td align="right">5.1275</td>
+</tr>
+<tr class="even">
+<td align="left">single</td>
+<td align="right">0.7875</td>
+<td align="right">4.1675</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="pccr-heatmap" class="section level3">
+<h3>PCCR heatmap</h3>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>pccr_mat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  metrics_df<span class="sc">$</span>PCCR,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="at">nrow     =</span> <span class="dv">4</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>    <span class="at">Criterion =</span> <span class="fu">c</span>(<span class="st">&quot;KL&quot;</span>, <span class="st">&quot;PWKL&quot;</span>, <span class="st">&quot;MPWKL&quot;</span>, <span class="st">&quot;SHE&quot;</span>),</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>    <span class="at">Stop      =</span> <span class="fu">c</span>(<span class="st">&quot;single&quot;</span>, <span class="st">&quot;dual&quot;</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>  )</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>)</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="fu">image</span>(</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>  <span class="fu">t</span>(pccr_mat),</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a>  <span class="at">col    =</span> <span class="fu">hcl.colors</span>(<span class="dv">20</span>, <span class="st">&quot;Blues&quot;</span>, <span class="at">rev =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a>  <span class="at">xaxt   =</span> <span class="st">&quot;n&quot;</span>, <span class="at">yaxt =</span> <span class="st">&quot;n&quot;</span>,</span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a>  <span class="at">zlim   =</span> <span class="fu">c</span>(<span class="fu">min</span>(pccr_mat) <span class="sc">-</span> <span class="fl">0.02</span>, <span class="dv">1</span>),</span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a>  <span class="at">main   =</span> <span class="st">&quot;PCCR&quot;</span>,</span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a>  <span class="at">xlab   =</span> <span class="st">&quot;Stopping rule&quot;</span>,</span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a>  <span class="at">ylab   =</span> <span class="st">&quot;Criterion&quot;</span></span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a>)</span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="at">at =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;single&quot;</span>, <span class="st">&quot;dual&quot;</span>))</span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>, <span class="at">at =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">length.out =</span> <span class="dv">4</span>),</span>
+<span id="cb11-21"><a href="#cb11-21" tabindex="-1"></a>     <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;KL&quot;</span>, <span class="st">&quot;PWKL&quot;</span>, <span class="st">&quot;MPWKL&quot;</span>, <span class="st">&quot;SHE&quot;</span>), <span class="at">las =</span> <span class="dv">2</span>)</span>
+<span id="cb11-22"><a href="#cb11-22" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>) <span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>) {</span>
+<span id="cb11-23"><a href="#cb11-23" tabindex="-1"></a>  <span class="fu">text</span>((i <span class="sc">-</span> <span class="dv">1</span>), (j <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">3</span>,</span>
+<span id="cb11-24"><a href="#cb11-24" tabindex="-1"></a>       <span class="at">labels =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%.3f&quot;</span>, pccr_mat[j, i]),</span>
+<span id="cb11-25"><a href="#cb11-25" tabindex="-1"></a>       <span class="at">cex =</span> <span class="fl">0.85</span>)</span>
+<span id="cb11-26"><a href="#cb11-26" tabindex="-1"></a>}</span></code></pre></div>
+<div class="float">
+<img role="img" aria-label="PCCR by criterion and stopping rule." src="data:image/png;base64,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" alt="PCCR by criterion and stopping rule." />
+<div class="figcaption">PCCR by criterion and stopping rule.</div>
+</div>
+<hr />
+</div>
+</div>
+<div id="summary" class="section level2">
+<h2>Summary</h2>
+<p>The table below recaps the best-performing condition per metric.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>best_pccr  <span class="ot">&lt;-</span> metrics_df[<span class="fu">which.max</span>(metrics_df<span class="sc">$</span>PCCR),  <span class="fu">c</span>(<span class="st">&quot;criterion&quot;</span>,<span class="st">&quot;stop_rule&quot;</span>,<span class="st">&quot;PCCR&quot;</span>,<span class="st">&quot;ATL&quot;</span>)]</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>best_atl   <span class="ot">&lt;-</span> metrics_df[<span class="fu">which.min</span>(metrics_df<span class="sc">$</span>ATL),   <span class="fu">c</span>(<span class="st">&quot;criterion&quot;</span>,<span class="st">&quot;stop_rule&quot;</span>,<span class="st">&quot;PCCR&quot;</span>,<span class="st">&quot;ATL&quot;</span>)]</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  <span class="fu">rbind</span>(</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>    <span class="fu">cbind</span>(<span class="at">Optimises =</span> <span class="st">&quot;PCCR (max)&quot;</span>, best_pccr),</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>    <span class="fu">cbind</span>(<span class="at">Optimises =</span> <span class="st">&quot;ATL (min)&quot;</span>,  best_atl)</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>  ),</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="st">&quot;Best condition per optimisation target.&quot;</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<caption>Best condition per optimisation target.</caption>
+<thead>
+<tr class="header">
+<th align="left">Optimises</th>
+<th align="left">criterion</th>
+<th align="left">stop_rule</th>
+<th align="right">PCCR</th>
+<th align="right">ATL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">PCCR (max)</td>
+<td align="left">KL</td>
+<td align="left">dual</td>
+<td align="right">0.9312</td>
+<td align="right">7.68</td>
+</tr>
+<tr class="even">
+<td align="left">ATL (min)</td>
+<td align="left">PWKL</td>
+<td align="left">single</td>
+<td align="right">0.7688</td>
+<td align="right">3.67</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Note.</strong> All results are based on a single replication.
+For publication-quality conclusions, increase <code>N</code> or run
+multiple replications with different seeds.</p>
+</blockquote>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
